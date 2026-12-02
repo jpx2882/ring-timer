@@ -1,6 +1,7 @@
 package io.github.jpx2882.ringtimer
 
 import android.content.Context
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -64,6 +65,16 @@ class Settings(context: Context) {
         set(v) {
             packState.value = v
             prefs.edit().putString("pack", v.key).apply()
+        }
+
+    private val volumeState = mutableFloatStateOf(prefs.getFloat("volume", 1f).coerceIn(0f, 1f))
+    /** 0..1 */
+    var volume: Float
+        get() = volumeState.floatValue
+        set(v) {
+            val x = v.coerceIn(0f, 1f)
+            volumeState.floatValue = x
+            prefs.edit().putFloat("volume", x).apply()
         }
 
     private val langState = mutableStateOf(

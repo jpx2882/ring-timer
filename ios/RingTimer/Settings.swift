@@ -10,6 +10,8 @@ final class Settings: ObservableObject {
     @Published var palette: Palette { didSet { store.set(palette.rawValue, forKey: "palette") } }
     @Published var sound: Bool { didSet { store.set(sound, forKey: "sound") } }
     @Published var pack: SoundPack { didSet { store.set(pack.rawValue, forKey: "pack") } }
+    /// 0...1
+    @Published var volume: Double { didSet { store.set(volume, forKey: "volume") } }
     @Published var lang: Lang { didSet { store.set(lang.rawValue, forKey: "lang") } }
 
     /// Keyed by Mode.rawValue.
@@ -26,6 +28,7 @@ final class Settings: ObservableObject {
         palette = Palette(rawValue: s.string(forKey: "palette") ?? "") ?? .feu
         sound = s.object(forKey: "sound") as? Bool ?? true
         pack = SoundPack(rawValue: s.string(forKey: "pack") ?? "") ?? .boxe
+        volume = min(1, max(0, s.object(forKey: "volume") as? Double ?? 1))
         lang = Lang(rawValue: s.string(forKey: "lang") ?? "") ?? .en
         durations = s.dictionary(forKey: "durations") as? [String: Int] ?? [:]
         customs = s.dictionary(forKey: "customs") as? [String: Int] ?? [:]

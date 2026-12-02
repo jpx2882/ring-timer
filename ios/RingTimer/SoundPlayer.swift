@@ -33,8 +33,9 @@ final class SoundPlayer {
         }
     }
 
-    func play(_ ev: Event, pack: SoundPack) {
+    func play(_ ev: Event, pack: SoundPack, volume: Double = 1) {
         guard let p = players["\(pack.rawValue)_\(ev.rawValue)"] else { return }
+        p.volume = Float(min(1, max(0, volume)))
         p.currentTime = 0
         p.play()
     }

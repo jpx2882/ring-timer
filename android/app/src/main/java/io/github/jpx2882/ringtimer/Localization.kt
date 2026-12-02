@@ -11,7 +11,7 @@ object L10n {
     private val fr = mapOf(
         "n_warmup" to "ÉCHAUFFEMENT", "n_training" to "ENTRAÎNEMENT", "n_rest" to "REPOS", "n_stretch" to "ÉTIREMENTS",
         "tab_warmup" to "Échauffement", "tab_training" to "Entraînement", "tab_rest" to "Repos", "tab_stretch" to "Étirements",
-        "font" to "Police", "color" to "Couleur", "sound" to "Sons", "language" to "Langue",
+        "font" to "Police", "color" to "Couleur", "sound" to "Sons", "volume" to "Volume", "language" to "Langue",
         "rounds" to "rounds", "restWord" to "repos",
         "next" to "prochain : round", "ready" to "prêt ?", "done" to "FINI !", "gg" to "BIEN JOUÉ",
         "roundsDone" to "rounds terminés", "finished" to "terminé",
@@ -26,7 +26,7 @@ object L10n {
     private val en = mapOf(
         "n_warmup" to "WARM UP", "n_training" to "TRAINING", "n_rest" to "REST", "n_stretch" to "STRETCHING",
         "tab_warmup" to "Warm up", "tab_training" to "Training", "tab_rest" to "Rest", "tab_stretch" to "Stretching",
-        "font" to "Font", "color" to "Color", "sound" to "Sounds", "language" to "Language",
+        "font" to "Font", "color" to "Color", "sound" to "Sounds", "volume" to "Volume", "language" to "Language",
         "rounds" to "rounds", "restWord" to "rest",
         "next" to "next: round", "ready" to "ready?", "done" to "DONE!", "gg" to "GOOD JOB",
         "roundsDone" to "rounds done", "finished" to "finished",

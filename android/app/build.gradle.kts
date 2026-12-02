@@ -12,8 +12,8 @@ android {
         applicationId = "io.github.jpx2882.ringtimer"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
     }
 
     // Key used to sign the APK published on GitHub, so updates install over older versions.

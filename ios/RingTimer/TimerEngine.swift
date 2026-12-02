@@ -130,12 +130,12 @@ final class TimerEngine: ObservableObject {
     }
 
     private func play(_ ev: SoundPlayer.Event) {
-        if settings.sound { sound.play(ev, pack: settings.pack) }
+        if settings.sound { sound.play(ev, pack: settings.pack, volume: settings.volume) }
     }
 
     /// Lets the menu play a sample when a sound theme is picked.
     func preview(_ pack: SoundPack) {
-        sound.play(.go, pack: pack)
+        sound.play(.go, pack: pack, volume: settings.volume)
     }
 
     private func setScreenAwake(_ on: Bool) {

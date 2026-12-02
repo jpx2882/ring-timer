@@ -40,8 +40,9 @@ class SoundPlayer(context: Context) {
         }
     }
 
-    fun play(ev: Event, pack: SoundPack) {
+    fun play(ev: Event, pack: SoundPack, volume: Float = 1f) {
         val id = ids["${pack.key}_${ev.key}"] ?: return
-        pool.play(id, 1f, 1f, 1, 0, 1f)
+        val v = volume.coerceIn(0f, 1f)
+        pool.play(id, v, v, 1, 0, 1f)
     }
 }

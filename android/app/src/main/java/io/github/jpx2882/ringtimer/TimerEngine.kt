@@ -147,9 +147,9 @@ class TimerEngine(private val settings: Settings, private val sound: SoundPlayer
     }
 
     private fun play(ev: SoundPlayer.Event) {
-        if (settings.sound) sound.play(ev, settings.pack)
+        if (settings.sound) sound.play(ev, settings.pack, settings.volume)
     }
 
     /** Lets the menu play a sample when a sound theme is picked. */
-    fun preview(pack: SoundPack) = sound.play(SoundPlayer.Event.GO, pack)
+    fun preview(pack: SoundPack) = sound.play(SoundPlayer.Event.GO, pack, settings.volume)
 }

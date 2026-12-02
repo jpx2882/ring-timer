@@ -14,7 +14,7 @@ enum L10n {
     private static let fr: [String: String] = [
         "n_warmup": "ÉCHAUFFEMENT", "n_training": "ENTRAÎNEMENT", "n_rest": "REPOS", "n_stretch": "ÉTIREMENTS",
         "tab_warmup": "Échauffement", "tab_training": "Entraînement", "tab_rest": "Repos", "tab_stretch": "Étirements",
-        "font": "Police", "color": "Couleur", "sound": "Sons", "language": "Langue",
+        "font": "Police", "color": "Couleur", "sound": "Sons", "volume": "Volume", "language": "Langue",
         "rounds": "rounds", "restWord": "repos",
         "next": "prochain : round", "ready": "prêt ?", "done": "FINI !", "gg": "BIEN JOUÉ",
         "roundsDone": "rounds terminés", "finished": "terminé",
@@ -29,7 +29,7 @@ enum L10n {
     private static let en: [String: String] = [
         "n_warmup": "WARM UP", "n_training": "TRAINING", "n_rest": "REST", "n_stretch": "STRETCHING",
         "tab_warmup": "Warm up", "tab_training": "Training", "tab_rest": "Rest", "tab_stretch": "Stretching",
-        "font": "Font", "color": "Color", "sound": "Sounds", "language": "Language",
+        "font": "Font", "color": "Color", "sound": "Sounds", "volume": "Volume", "language": "Language",
         "rounds": "rounds", "restWord": "rest",
         "next": "next: round", "ready": "ready?", "done": "DONE!", "gg": "GOOD JOB",
         "roundsDone": "rounds done", "finished": "finished",

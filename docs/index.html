@@ -216,6 +216,10 @@ button:focus-visible{outline:3px solid #fff; outline-offset:2px}
 .sw-names span{text-align:center; font-size:12px; letter-spacing:.1em; color:var(--muted); text-transform:uppercase}
 .packs{display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
 .packs .chip{font-size:19px}
+.vol-row{display:flex; align-items:center; gap:12px; min-height:44px}
+.vol-row svg{width:24px; height:24px; color:var(--muted); flex:none}
+.vol-row input{flex:1; min-width:0; height:32px; accent-color:var(--mode); cursor:pointer}
+.vol-row output{min-width:3.4em; text-align:right; font:800 19px/1 var(--font-ui); color:var(--text); font-variant-numeric:tabular-nums}
 .sheet{max-height:92%; overflow-y:auto; -webkit-overflow-scrolling:touch}
 .close{height:54px; border-radius:14px; border:0; background:var(--text); color:var(--ink); font:800 20px/1 var(--font-ui); letter-spacing:.1em; cursor:pointer}
 
@@ -299,6 +303,11 @@ button:focus-visible{outline:3px solid #fff; outline-offset:2px}
       <button class="chip" data-pack="gong" data-i18n="s_gong">Gong</button>
       <button class="chip" data-pack="off" data-i18n="s_off">OFF</button>
     </div>
+    <div class="vol-row">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+      <input type="range" id="vol" min="0" max="100" step="5" value="100" data-i18n-aria="volume" aria-label="Volume">
+      <output id="volOut" for="vol">100%</output>
+    </div>
     <button class="close" id="closeStyle">OK</button>
   </div>
 </div>
@@ -333,7 +342,7 @@ button:focus-visible{outline:3px solid #fff; outline-offset:2px}
       n_warmup:"ÉCHAUFFEMENT", n_training:"ENTRAÎNEMENT", n_rest:"REPOS", n_stretch:"ÉTIREMENTS",
       tab_warmup:"Échauffement", tab_training:"Entraînement", tab_rest:"Repos", tab_stretch:"Étirements",
       style:"Menu", language:"Langue", reset:"Remettre à zéro", minus:"Moins de rounds", plus:"Plus de rounds",
-      font:"Police", color:"Couleur", sound:"Sons", rounds:"rounds", restWord:"repos",
+      font:"Police", color:"Couleur", sound:"Sons", volume:"Volume", rounds:"rounds", restWord:"repos",
       next:"prochain : round", ready:"prêt ?", done:"FINI !", gg:"BIEN JOUÉ", roundsDone:"rounds terminés", finished:"terminé",
       custom:"Perso", customTime:"Temps perso", min:"Minutes", sec:"Secondes", cancel:"ANNULER", ok:"VALIDER",
       start:"START", pause:"PAUSE", resume:"REPRENDRE", again:"ENCORE",
@@ -344,7 +353,7 @@ button:focus-visible{outline:3px solid #fff; outline-offset:2px}
       n_warmup:"WARM UP", n_training:"TRAINING", n_rest:"REST", n_stretch:"STRETCHING",
       tab_warmup:"Warm up", tab_training:"Training", tab_rest:"Rest", tab_stretch:"Stretching",
       style:"Menu", language:"Language", reset:"Reset", minus:"Fewer rounds", plus:"More rounds",
-      font:"Font", color:"Color", sound:"Sounds", rounds:"rounds", restWord:"rest",
+      font:"Font", color:"Color", sound:"Sounds", volume:"Volume", rounds:"rounds", restWord:"rest",
       next:"next: round", ready:"ready?", done:"DONE!", gg:"GOOD JOB", roundsDone:"rounds done", finished:"finished",
       custom:"Custom", customTime:"Custom time", min:"Minutes", sec:"Seconds", cancel:"CANCEL", ok:"SET",
       start:"START", pause:"PAUSE", resume:"RESUME", again:"AGAIN",
@@ -369,7 +378,7 @@ button:focus-visible{outline:3px solid #fff; outline-offset:2px}
   };
 
   const $ = id => document.getElementById(id);
-  const st = {mode:"training", rounds:3, font:"street", pal:"feu", sound:true, pack:"boxe",
+  const st = {mode:"training", rounds:3, font:"street", pal:"feu", sound:true, pack:"boxe", volume:100,
     lang: "en"};
   try { Object.assign(st, JSON.parse(localStorage.getItem("ringtimer")||"{}")); } catch(e){}
   try { const d = JSON.parse(localStorage.getItem("ringtimer-durs")||"{}"); for (const k in d) if (MODES[k]) MODES[k].dur = d[k]; } catch(e){}
@@ -385,9 +394,9 @@ button:focus-visible{outline:3px solid #fff; outline-offset:2px}
   let run = {state:"idle", phase:null, round:1, total:0, remain:0, endAt:0, raf:0, lastSec:-1};
 
   /* ---------- audio ---------- */
-  let ac, master;
+  let ac, master, vol;
   const audio = () => {
-    if (!ac) { try { ac = new (window.AudioContext||window.webkitAudioContext)(); master = ac.createDynamicsCompressor(); master.connect(ac.destination); } catch(e){ ac = null; } }
+    if (!ac) { try { ac = new (window.AudioContext||window.webkitAudioContext)(); master = ac.createDynamicsCompressor(); vol = ac.createGain(); vol.gain.value = st.volume/100; master.connect(vol); vol.connect(ac.destination); } catch(e){ ac = null; } }
     if (ac && ac.state==="suspended") ac.resume();
     return ac;
   };
@@ -577,6 +586,7 @@ button:focus-visible{outline:3px solid #fff; outline-offset:2px}
     document.querySelectorAll(".sw").forEach(b => b.setAttribute("aria-pressed", b.dataset.p===st.pal));
     document.querySelectorAll("#packs .chip").forEach(b => b.setAttribute("aria-pressed",
       b.dataset.pack==="off" ? !st.sound : (st.sound && b.dataset.pack===st.pack)));
+    $("vol").value = st.volume; $("volOut").textContent = st.volume + "%";
   }
   $("swatches").innerHTML = Object.entries(PALETTES).map(([k,p]) =>
     `<button class="sw" data-p="${k}" aria-label="${p.name}" style="background:linear-gradient(180deg,${p.g[0]},${p.g[1]} 50%,${p.g[2]})"></button>`).join("");
@@ -653,6 +663,14 @@ button:focus-visible{outline:3px solid #fff; outline-offset:2px}
     else { st.sound = true; st.pack = b.dataset.pack; play("go"); }
     save(); applyStyle();
   });
+  // Volume: applies right away, plays a sample when released
+  $("vol").addEventListener("input", e => {
+    st.volume = Math.max(0, Math.min(100, +e.target.value || 0));
+    if (vol) vol.gain.value = st.volume/100;
+    $("volOut").textContent = st.volume + "%";
+    save();
+  });
+  $("vol").addEventListener("change", () => { audio(); play("go"); });
 
   applyStyle(); applyLang();
 })();

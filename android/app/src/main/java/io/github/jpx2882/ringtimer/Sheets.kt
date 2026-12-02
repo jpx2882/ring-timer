@@ -13,10 +13,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -29,10 +34,35 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import java.util.Locale
+import kotlin.math.roundToInt
+
+/** Small speaker drawn by hand (no extra icon library needed). */
+@Composable
+private fun SpeakerIcon(color: Color) {
+    Canvas(Modifier.size(24.dp)) {
+        val u = size.width / 24f
+        val body = Path().apply {
+            moveTo(4 * u, 9 * u); lineTo(8 * u, 9 * u); lineTo(13 * u, 5 * u)
+            lineTo(13 * u, 19 * u); lineTo(8 * u, 15 * u); lineTo(4 * u, 15 * u); close()
+        }
+        drawPath(body, color)
+        val wave = Stroke(width = 2 * u, cap = StrokeCap.Round)
+        drawArc(color, -50f, 100f, false, Offset(11 * u, 7 * u), Size(10 * u, 10 * u), style = wave)
+        drawArc(color, -55f, 110f, false, Offset(9 * u, 3.5f * u), Size(17 * u, 17 * u), style = wave)
+    }
+}
 
 @Composable
 private fun SectionTitle(text: String) {
@@ -189,6 +219,34 @@ fun MenuSheet(settings: Settings, engine: TimerEngine, onClose: () -> Unit) {
                         }
                     }
                 }
+            }
+
+            // Volume
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                SpeakerIcon(Muted)
+                Slider(
+                    value = settings.volume,
+                    onValueChange = { settings.volume = it },
+                    onValueChangeFinished = { engine.preview(settings.pack) },
+                    valueRange = 0f..1f,
+                    steps = 19,
+                    colors = SliderDefaults.colors(
+                        thumbColor = accent,
+                        activeTrackColor = accent,
+                        inactiveTrackColor = Line,
+                        activeTickColor = Color.Transparent,
+                        inactiveTickColor = Color.Transparent,
+                    ),
+                    modifier = Modifier
+                        .weight(1f)
+                        .semantics { contentDescription = settings.t("volume") },
+                )
+                Text(
+                    "${(settings.volume * 100).roundToInt()}%",
+                    style = ui(19f),
+                    modifier = Modifier.widthIn(min = 52.dp),
+                    textAlign = TextAlign.End,
+                )
             }
 
             Spacer(Modifier.height(4.dp))

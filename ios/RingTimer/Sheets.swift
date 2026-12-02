@@ -94,6 +94,20 @@ struct StyleSheet: View {
                     }
                     .buttonStyle(ChipStyle(on: !settings.sound, accent: settings.mode.color))
                 }
+
+                HStack(spacing: 12) {
+                    Image(systemName: "speaker.wave.2.fill")
+                        .foregroundStyle(Theme.muted)
+                    Slider(value: $settings.volume, in: 0...1, step: 0.05) { editing in
+                        if !editing { engine.preview(settings.pack) }
+                    }
+                    .tint(settings.mode.color)
+                    .accessibilityLabel(settings.t("volume"))
+                    Text("\(Int((settings.volume * 100).rounded()))%")
+                        .font(UIFonts.ui(19))
+                        .monospacedDigit()
+                        .frame(minWidth: 52, alignment: .trailing)
+                }
                 .padding(.bottom, 4)
 
                 Button { dismiss() } label: {
